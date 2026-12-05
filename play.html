@@ -1,0 +1,13 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Smash Karts - our room</title>
+<style>html,body{margin:0;height:100%;background:#1d4ed8;color:#fff;font-family:sans-serif;overflow:hidden}#g{position:fixed;inset:0;width:100%;height:100%;border:0;display:none}#m{text-align:center;padding-top:20vh}</style></head>
+<body><h2 id="m">Finding the room…</h2>
+<iframe id="g" allow="autoplay; fullscreen; gamepad; pointer-lock; clipboard-write; web-share" allowfullscreen></iframe>
+<script>
+// The game stays inside this page, so a refresh here always loads the newest room.
+// Room source: 1) GitHub API (instant, 60 requests/hour per network) 2) this site's room.txt (about 35 s behind).
+const show=u=>{u=u.trim();if(!/^https:\/\/smashkarts\.io\//.test(u))throw new Error('bad room link');const g=document.getElementById('g');g.src=u;g.style.display='block';document.getElementById('m').style.display='none';g.focus()};
+fetch('https://api.github.com/repos/kalai0452/sk/contents/room.txt?t='+Date.now(),{cache:'no-store'})
+.then(r=>{if(!r.ok)throw new Error('API HTTP '+r.status);return r.json()}).then(j=>show(atob(j.content)))
+.catch(e=>{console.error(e);return fetch('room.txt?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('site HTTP '+r.status);return r.text()}).then(show)})
+.catch(e=>{console.error(e);document.getElementById('m').textContent='Could not load room: '+e.message})
+</script></body></html>
